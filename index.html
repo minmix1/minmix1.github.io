@@ -4,14 +4,17 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>minmix.</title>
-    <meta name="description" content="minmix. — links, contacts and services.">
+    <meta name="description" content="minmix. — соцсети, контакты и услуги.">
     <meta name="color-scheme" content="dark">
+    <meta name="theme-color" content="#080808">
+    <meta property="og:locale" content="ru_RU">
+    <meta property="og:site_name" content="minmix.">
+    <meta name="twitter:card" content="summary">
 
     <!-- Иконка во вкладке браузера -->
     <link rel="icon" type="image/jpeg" href="https://i.postimg.cc/6pRvxkzZ/reina.jpg">
 
     <!-- Красивое превью (Embed) для Discord и Telegram -->
-    <meta name="theme-color" content="#dc2626">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://minmix1.github.io">
     <meta property="og:title" content="minmix.">
@@ -75,6 +78,9 @@
             justify-content: center;
             align-items: center;
             cursor: pointer;
+            border: 0;
+            color: inherit;
+            font: inherit;
             transition: opacity 0.4s ease, visibility 0.4s ease;
         }
 
@@ -106,6 +112,8 @@
 
         /* Основной контейнер */
         .container {
+            position: relative;
+            z-index: 1;
             width: 100%;
             max-width: 440px;
             background: var(--surface);
@@ -148,6 +156,15 @@
             border-radius: 50%;
             display: inline-block;
             transition: background 0.3s ease;
+        }
+
+        .dot.online {
+            animation: status-pulse 2s ease-out infinite;
+        }
+
+        @keyframes status-pulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.34); }
+            55% { box-shadow: 0 0 0 7px rgba(34, 197, 94, 0); }
         }
 
         .top-right {
@@ -304,6 +321,10 @@
             display: block;
         }
 
+        .tab-panel[hidden] {
+            display: none;
+        }
+
         /* Ссылки */
         .link-list {
             display: flex;
@@ -323,12 +344,29 @@
             color: var(--text);
             font-size: 14px;
             font-weight: 500;
-            transition: border-color 0.15s ease, background 0.15s ease;
+            transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
         }
 
         .link-row:hover {
             background: var(--surface-hover);
-            border-color: var(--border-hover);
+            border-color: rgba(220, 38, 38, 0.65);
+            box-shadow: inset 3px 0 0 var(--accent), 0 4px 18px rgba(220, 38, 38, 0.08);
+            transform: translateX(3px);
+        }
+
+        .container.visible .link-row,
+        .container.visible .price-row {
+            animation: row-enter 0.42s both;
+        }
+
+        .container.visible .link-row:nth-child(2),
+        .container.visible .price-row:nth-child(2) { animation-delay: 0.07s; }
+        .container.visible .link-row:nth-child(3),
+        .container.visible .price-row:nth-child(3) { animation-delay: 0.14s; }
+
+        @keyframes row-enter {
+            from { opacity: 0; translate: 0 7px; }
+            to { opacity: 1; translate: 0 0; }
         }
 
         .link-row:active,
@@ -541,28 +579,28 @@
 </head>
 <body>
 
-    <div class="enter-screen" id="enterScreen" role="button" tabindex="0" aria-label="Открыть профиль" onclick="enterSite()" onkeydown="if (event.key === 'Enter' || event.key === ' ') enterSite()">
+    <button class="enter-screen" id="enterScreen" type="button" aria-label="Открыть профиль">
         <div class="enter-prompt">[ <span>click anywhere</span> ]</div>
-    </div>
+    </button>
 
-    <div class="container" id="mainCard">
+    <main class="container" id="mainCard" inert aria-hidden="true">
         <div class="top-bar">
             <div class="status-live">
                 <span class="dot" id="statusDot"></span>
                 <span>minmix.</span>
-                <span id="statusText" style="color: var(--muted); font-size: 10px;"></span>
+                <span id="statusText" style="color: var(--muted); font-size: 10px;" aria-live="polite"></span>
             </div>
             <div class="top-right">
-                <span class="views-badge">views:<span id="viewsCount">...</span></span>
+                <span class="views-badge">views:<span id="viewsCount">—</span></span>
                 <span>//</span>
                 <span id="clock">00:00:00</span>
             </div>
         </div>
 
         <div class="profile-section">
-            <img class="avatar" src="https://i.postimg.cc/6pRvxkzZ/reina.jpg" alt="avatar">
+            <img class="avatar" src="https://i.postimg.cc/6pRvxkzZ/reina.jpg" alt="Аватар minmix" loading="eager" decoding="async">
             <div class="profile-info">
-                <div class="nickname">minmix. <span class="tag">USER</span></div>
+                <div class="nickname">minmix. <span class="tag">CEO</span></div>
                 <div class="bio"><span id="typewriter"></span><span class="cursor"></span></div>
             </div>
         </div>
@@ -572,14 +610,14 @@
             <span class="activity-text" id="activityText"></span>
         </div>
 
-        <div class="nav-tabs">
-            <button class="nav-btn active" id="links-tab" role="tab" aria-selected="true" aria-controls="tab-links" onclick="openTab('links', this)">/links</button>
-            <button class="nav-btn" id="price-tab" role="tab" aria-selected="false" aria-controls="tab-price" onclick="openTab('price', this)">/price</button>
+        <div class="nav-tabs" role="tablist" aria-label="Разделы профиля">
+            <button class="nav-btn active" id="links-tab" type="button" role="tab" tabindex="0" aria-selected="true" aria-controls="tab-links">/links</button>
+            <button class="nav-btn" id="price-tab" type="button" role="tab" tabindex="-1" aria-selected="false" aria-controls="tab-price">/price</button>
         </div>
 
         <div class="content">
             <!-- Вкладка Ссылки -->
-            <div id="tab-links" class="tab-panel active" role="tabpanel" aria-labelledby="links-tab">
+            <div id="tab-links" class="tab-panel active" role="tabpanel" aria-labelledby="links-tab" tabindex="0">
                 <div class="link-list">
                     <a href="https://t.me/minmix1" target="_blank" rel="noopener noreferrer" class="link-row">
                         <div class="link-left">
@@ -608,7 +646,7 @@
             </div>
 
             <!-- Вкладка Прайс -->
-            <div id="tab-price" class="tab-panel" role="tabpanel" aria-labelledby="price-tab">
+            <div id="tab-price" class="tab-panel" role="tabpanel" aria-labelledby="price-tab" tabindex="0" hidden>
                 <div class="price-list">
                     <div class="price-row">
                         <div>
@@ -650,9 +688,9 @@
             <span>dc: <b>laces6999</b></span>
             <button class="copy-btn" onclick="copyDiscord('laces6999')">copy</button>
         </div>
-    </div>
+    </main>
 
-    <div class="toast" id="toast">copied to clipboard</div>
+    <div class="toast" id="toast" role="status" aria-live="polite">copied to clipboard</div>
 
     <script>
         // ВСТАВЬ СВОЙ DISCORD ID СЮДА (только цифры) для живого статуса:
@@ -664,9 +702,19 @@
             if (entered) return;
             entered = true;
             document.getElementById('enterScreen').classList.add('hidden');
-            document.getElementById('mainCard').classList.add('visible');
-            setTimeout(typeEffect, 300);
+            const card = document.getElementById('mainCard');
+            card.inert = false;
+            card.removeAttribute('aria-hidden');
+            card.classList.add('visible');
+            document.getElementById('links-tab').focus({ preventScroll: true });
+            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                typeEl.textContent = phrases[0];
+            } else {
+                setTimeout(typeEffect, 300);
+            }
         }
+
+        document.getElementById('enterScreen').addEventListener('click', enterSite);
 
         // Часы
         function updateClock() {
@@ -681,9 +729,36 @@
             document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
             document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
             btn.classList.add('active');
-            document.querySelectorAll('.nav-btn').forEach(b => b.setAttribute('aria-selected', b === btn ? 'true' : 'false'));
-            document.getElementById('tab-' + name).classList.add('active');
+            document.querySelectorAll('.nav-btn').forEach(b => {
+                const selected = b === btn;
+                b.setAttribute('aria-selected', String(selected));
+                b.tabIndex = selected ? 0 : -1;
+            });
+            document.querySelectorAll('.tab-panel').forEach(panel => {
+                const selected = panel.id === 'tab-' + name;
+                panel.classList.toggle('active', selected);
+                panel.hidden = !selected;
+            });
         }
+
+        document.querySelector('.nav-tabs').addEventListener('keydown', event => {
+            const tabs = [...document.querySelectorAll('.nav-btn')];
+            const current = tabs.indexOf(document.activeElement);
+            if (current < 0) return;
+            let next = current;
+            if (event.key === 'ArrowRight') next = (current + 1) % tabs.length;
+            else if (event.key === 'ArrowLeft') next = (current + tabs.length - 1) % tabs.length;
+            else if (event.key === 'Home') next = 0;
+            else if (event.key === 'End') next = tabs.length - 1;
+            else return;
+            event.preventDefault();
+            tabs[next].focus();
+            openTab(tabs[next].id === 'price-tab' ? 'price' : 'links', tabs[next]);
+        });
+
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+            btn.addEventListener('click', () => openTab(btn.id === 'price-tab' ? 'price' : 'links', btn));
+        });
 
         // Печатный текст
         const phrases = [
@@ -735,16 +810,17 @@
                 }
             })
             .catch(() => {
-                document.getElementById('viewsCount').textContent = '1';
+                document.getElementById('viewsCount').textContent = '—';
             });
 
         // Живой статус Discord через Lanyard API
         async function fetchDiscordStatus() {
             if (!DISCORD_ID || DISCORD_ID === "ТВОЙ_DISCORD_ID") return;
             try {
-                const res = await fetch(`https://api.lanyard.rest/v1/users/${DISCORD_ID}`);
+                const res = await fetch(`https://api.lanyard.rest/v1/users/${DISCORD_ID}`, { cache: 'no-store' });
+                if (!res.ok) throw new Error('status unavailable');
                 const json = await res.json();
-                if (!json.success) return;
+                if (!json.success || !json.data) throw new Error('status unavailable');
 
                 const data = json.data;
                 const colors = {
@@ -760,7 +836,9 @@
                     offline: '[offline]'
                 };
 
-                document.getElementById('statusDot').style.background = colors[data.discord_status] || '#dc2626';
+                const dot = document.getElementById('statusDot');
+                dot.style.background = colors[data.discord_status] || '#dc2626';
+                dot.classList.toggle('online', data.discord_status === 'online');
                 document.getElementById('statusText').textContent = labels[data.discord_status] || '';
 
                 const bar = document.getElementById('activityBar');
@@ -781,7 +859,13 @@
                         bar.classList.remove('active');
                     }
                 }
-            } catch (e) {}
+            } catch (e) {
+                const dot = document.getElementById('statusDot');
+                dot.style.background = '#525252';
+                dot.classList.remove('online');
+                document.getElementById('statusText').textContent = '[unavailable]';
+                document.getElementById('activityBar').classList.remove('active');
+            }
         }
 
         fetchDiscordStatus();
